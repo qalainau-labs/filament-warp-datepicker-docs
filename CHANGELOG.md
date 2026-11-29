@@ -2,6 +2,12 @@
 
 ## [Unreleased]
 
+## [1.2.5] - 2026-11-30
+
+### Fixed
+
+- **Company calendar: saving the business hours, going back to the code hours and reading a calendar link again no longer look unfinished when the reply is lost** — when the connection dropped after the server had already saved, the table still said "Not saved yet" with no message, and going back or reading a link again showed the old screen. Now a yellow message says we could not confirm the change, and the table or list is read again from what is saved. The change is never sent twice.
+
 ## [1.2.4] - 2026-11-28
 
 ### Fixed
