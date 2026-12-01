@@ -2,6 +2,16 @@
 
 ## [Unreleased]
 
+## [1.3.0] - 2026-12-01
+
+### Added
+
+- CSP nonce support: when the app gives responses a nonce with `Vite::useCspNonce()` (a Content Security Policy without `'unsafe-inline'`), the plugin adds it to the small inline script it adds to panel pages and the script that keeps what people type before the picker's JavaScript arrives. Without a nonce the HTML is unchanged.
+
+### Fixed
+
+- With Warp SaaS installed, the company days-off subscription (`.ics`) and the next-business-time link now run inside the link's company. Before, closures in `closures()`, `workingDates()`, `calendars()` and the business hours that read your own models were called without a company: in strict mode the link failed with an error, otherwise company days off silently went missing. Links without a tenant, and apps without Warp SaaS, work as before. If the link's company has been deleted, the link returns 404.
+
 ## [1.2.5] - 2026-11-30
 
 ### Fixed

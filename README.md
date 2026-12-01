@@ -1129,6 +1129,25 @@ A `WarpDateTimePicker` reads a time too — see [Typing a time](#typing-a-time).
 
 In the calendar: the arrow keys move a day or a week, **Page Up/Page Down** a month (with **Shift**, a year), **Home/End** the start or end of the week, **Enter** picks, **Escape** closes. **↓** in the field opens the calendar.
 
+## Content Security Policy (CSP nonce)
+
+If your app sends a Content Security Policy without `'unsafe-inline'` in `script-src` and gives each response a nonce with Laravel's `Vite::useCspNonce()` (in a middleware, before the page is rendered), the plugin's inline scripts carry that nonce, so nothing is blocked. This covers the script that keeps what people type before the picker's JavaScript arrives. Livewire and Filament add the same nonce to their own scripts. Without a nonce, the plugin outputs exactly the same HTML as before.
+
+```php
+use Illuminate\Support\Facades\Vite;
+
+// In a middleware, before $next($request):
+Vite::useCspNonce();
+
+$response = $next($request);
+$response->headers->set(
+    'Content-Security-Policy',
+    "script-src 'self' 'nonce-".Vite::cspNonce()."' 'unsafe-eval'",
+);
+```
+
+Keep `'unsafe-eval'`: the Alpine.js bundled with Livewire evaluates `x-data` and `x-on` expressions with `new Function`.
+
 ## Testing
 
 Most of Warp DatePicker is checked on the server, so Livewire feature tests see it: a refused day off, `minBusinessDaysFromToday()`, `minBusinessDaysAfter()`, `maxDays()` and `unavailableDates()` all show as form errors.
