@@ -202,6 +202,21 @@ at most 366 submitted entries are accepted even without `maxItems()`. The minimu
 Multiple dates cannot be combined with date-time fields, range fields or presets. Use `WarpDateRangePicker`
 for a continuous range; its API does not have `multiple()`.
 
+### Only some weekdays
+
+For a delivery day, a clinic day or a pickup day that only happens on some weekdays, list them with `onlyWeekdays()`:
+
+```php
+WarpDatePicker::make('delivery_on')
+    ->onlyWeekdays([2, 4]); // Tuesdays and Thursdays
+```
+
+- The days are ISO weekdays, as in `workingDays()`: 1 = Monday … 7 = Sunday. An empty array or a number outside 1–7 throws an `InvalidArgumentException`; `null` removes the rule. A closure works too.
+- Other weekdays are gray and can't be clicked or typed. On save they are refused: *Wed, Nov 11, 2026 can’t be chosen. Pick a Tuesday or Thursday.* (weekday names in the field's language).
+- A holiday on an allowed weekday follows `onDayOff()` as usual (with `DayOff::Disallow` it can't be picked).
+- **Today**, the suggestion of `DayOff::Suggest` and the date filled by `fillFrom()` move forward to the next allowed day.
+- Works with `multiple()` (every day is checked) and `WarpDateTimePicker`. `workingDays()` is the company's working week; `onlyWeekdays()` is just this field.
+
 ## Days off: warn, suggest or refuse
 
 A *day off* is a public holiday, a company day off or a weekday that is not a working day. `onDayOff()` decides what happens when someone picks one:
@@ -619,6 +634,39 @@ WarpDateRangePicker::make('days_off')
 - `months()` is 2 by default. `minDate()`, `maxDate()`, `maxDays()`, `displayFormat()`, `locale()`, `timezone()`, `firstDayOfWeek()`, `country()`, `workingDays()` and `closures()` work as on the single picker.
 - `maxDays(30)` counts the first and the last day; days further away can't be clicked once the first day is chosen, and longer ranges are refused on save.
 - `required()` needs both days.
+
+### A minimum length, and counting nights
+
+For stays, rentals and contracts that have a shortest length, add `minDays()`. Ranges shorter than that can't be clicked and are refused on save:
+
+```php
+WarpDateRangePicker::make('stay')
+    ->minDays(3)          // at least 3 days = at least 2 nights
+    ->maxDays(15)
+    ->unitLabel('night'); // the summary says "3 nights (2 business days)"
+```
+
+- `minDays(int|Closure|null $days)` counts the first and the last day, exactly like `maxDays()`. After the first click, days that would make the range too short are gray, and the *Last day* box says *You can pick from Sat, Dec 12* (with `maxDays()` too: *from Sat, Dec 12 to Wed, Dec 23*).
+- On save, a shorter range fails with *Pick at least 3 days, counting the first and last day.* A first day without a last day also fails when `minDays()` is more than 1, even on an optional field.
+- Quick picks shorter than the minimum (*Today*, *Yesterday*…) are disabled.
+- `unitLabel(string|Closure|null $unit)` changes only the summary under the field: `'night'` counts nights (days minus one), `'day'` is the default. Any other value throws an `InvalidArgumentException`.
+- `unitLabel()` never changes how `minDays()` and `maxDays()` count. **For "at least 2 nights", write `minDays(3)`.**
+- Both work on `WarpDateTimeRangePicker` too (the dates part). The summary of a date-and-time range keeps its hours.
+
+### Booked days inside a range
+
+By default an unavailable day (from `unavailableDates()`) can't be the first or the last day, but a range may go across it. For bookings, where a range must not contain a booked day, add `blockSpanningUnavailable()`:
+
+```php
+WarpDateRangePicker::make('rental')
+    ->unavailableDates(fn (CarbonImmutable $from, CarbonImmutable $to): array => Booking::bookedDays($from, $to)) // ['2026-12-24' => 'Booked', …]
+    ->blockSpanningUnavailable();
+```
+
+- After the first click, days beyond the next unavailable day (and before the previous one) are gray, and the *Last day* box says until when you can pick.
+- On save, a range that contains an unavailable day (including the first or last day) fails with *The period includes Dec 24, 2026, which can’t be chosen. Booked* — so a request that skips the browser can't book across it either.
+- Only `unavailableDates()` block. Holidays, company days off and closed weekdays don't (use `onDayOff()` on single dates for those).
+- `blockSpanningUnavailable(bool|Closure $condition = true)` also works on `WarpDateTimeRangePicker`.
 
 ## Quick picks (presets)
 
@@ -1126,6 +1174,32 @@ WarpDatePicker::make('due_on')->displayFormat('l, j F Y'); // type Sunday, 8 Nov
 `displayFormat(string $format)` uses PHP date tokens and the field's language for names. Escape literal letters with a backslash, as with PHP date formats. Use `Y` to preserve the full year when typing a displayed date; `y` reads years as 2000–2099, and a format without a year uses this year. Numeric shortcuts above remain available; when a numeric input matches the custom format, that format's order takes priority. Display and saved `Y-m-d` values are unchanged.
 
 A `WarpDateTimePicker` reads a time too — see [Typing a time](#typing-a-time). Something that isn't a date keeps the previous value and says how to type it. A day that can't be picked (outside `minDate()`/`maxDate()`, disabled, or a day off with `DayOff::Disallow`) is refused with a message.
+
+### Words and shortcuts: `naturalTyping()`
+
+Add `naturalTyping()` to let people type *tomorrow*, *next fri* or *+3d* and press Enter:
+
+```php
+WarpDatePicker::make('follow_up_on')->naturalTyping();
+```
+
+| Typed | Means |
+| --- | --- |
+| `t`, `today`, `tomorrow`, `yesterday` | Today, tomorrow, yesterday |
+| `+3d`, `-2d`, `+2w`, `+1m`, `+1y`, `+3` | 3 days later, 2 days ago, 2 weeks, 1 month (31 Jan + 1 month = 28 Feb), 1 year; a plain number means days |
+| `+3bd`, `-2bd`, `in 3 business days` | 3 business days later (skips holidays, company days off and closed weekdays of the field's calendar) |
+| `fri`, `friday` | The next Friday after today |
+| `this fri` / `next fri` | Friday of this week / of next week (the week starts on the field's `firstDayOfWeek()`) |
+| `in 3 days`, `3 days ago`, `in 2 weeks`, `next week`, `next month`, `end of month` | As written |
+
+The same words work in all ten languages, in the field's language: `明日`, `来週の金曜`, `3日後`, `3営業日後` in Japanese; `morgen`, `nächsten Freitag` in German; `demain`, `vendredi prochain` in French; `mañana`, `el próximo viernes` in Spanish; `domani`, `venerdì prossimo` in Italian; `amanhã`, `próxima sexta` in Portuguese; `내일`, `다음 주 금요일` in Korean; `明天`, `下周五` / `下週五` in Chinese. Full-width digits and signs are fine. English words work in every language.
+
+- While typing, a line under the field shows the date Enter will use: *Press Enter for Fri, Dec 11*.
+- The usual formats above are read first, so `2026-11-06` and `11/6` mean what they always did.
+- A day that can't be picked is refused with the usual message. Something that isn't a date also says *You can also type “tomorrow”, “next fri” or “+3d”.*
+- On `WarpDateTimePicker` the date is set and the time already chosen (or the usual default time) is kept.
+- `naturalTyping(bool|Closure $condition = true)`. It does nothing on `multiple()` (no text field) or on ranges (picked by clicking).
+- The value is still saved as a `Y-m-d` date; the words are only read in the browser.
 
 In the calendar: the arrow keys move a day or a week, **Page Up/Page Down** a month (with **Shift**, a year), **Home/End** the start or end of the week, **Enter** picks, **Escape** closes. **↓** in the field opens the calendar.
 

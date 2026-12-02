@@ -2,6 +2,17 @@
 
 ## [Unreleased]
 
+## [1.4.0] - 2026-12-03
+
+### Added
+
+All four are off by default: fields that don't call the new methods render exactly the same HTML and behave as before.
+
+- **Type words and shortcuts into a date field** with `naturalTyping()`: *tomorrow*, *next fri*, *+3d*, *+3bd* (3 business days, skipping holidays and days off), *end of month*, in all ten languages (*明日*, *来週の金曜*, *morgen*, *demain*…). A line under the field shows the date Enter will use. Dates typed the usual way are read as before.
+- **A minimum length for ranges** with `minDays()` on `WarpDateRangePicker` and `WarpDateTimeRangePicker`: shorter ranges are gray after the first click, shorter quick picks are disabled, and shorter ranges are refused on save. `unitLabel('night')` shows the range as nights: *3 nights (2 business days)*.
+- **Ranges that can't go across a booked day** with `blockSpanningUnavailable()`: after the first click, days beyond the next `unavailableDates()` day are gray, and a range containing one is refused on save.
+- **Only some weekdays** with `onlyWeekdays([2, 4])` on `WarpDatePicker` (also `multiple()` and `WarpDateTimePicker`): other weekdays can't be picked or typed and are refused on save; *Today*, suggested dates and `fillFrom()` move to the next allowed day.
+
 ## [1.3.0] - 2026-12-01
 
 ### Added
