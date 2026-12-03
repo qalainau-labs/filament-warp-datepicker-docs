@@ -2,6 +2,13 @@
 
 ## [Unreleased]
 
+## [1.4.1] - 2026-12-03
+
+### Changed
+
+- `naturalTyping()`: the line under the field that shows the date Enter will use is easier to spot (larger, in the primary color on a light tint), and the open calendar marks that day with a dashed outline while you type, moving to its month if needed. Fields without `naturalTyping()` are unchanged.
+- Japanese: the typing example now reads 「来週の金曜」, matching the README and the demo. Chinese (Simplified and Traditional): no more half-width spaces around dates in messages such as 可以从:date开始选. Japanese and Chinese: no half-width space after 。 between the “not a date” message and the typing examples. German: the line under the field says *Enter*, like the rest of the texts, instead of *Eingabetaste*.
+
 ## [1.4.0] - 2026-12-03
 
 ### Added

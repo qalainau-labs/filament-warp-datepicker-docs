@@ -1194,7 +1194,7 @@ WarpDatePicker::make('follow_up_on')->naturalTyping();
 
 The same words work in all ten languages, in the field's language: `明日`, `来週の金曜`, `3日後`, `3営業日後` in Japanese; `morgen`, `nächsten Freitag` in German; `demain`, `vendredi prochain` in French; `mañana`, `el próximo viernes` in Spanish; `domani`, `venerdì prossimo` in Italian; `amanhã`, `próxima sexta` in Portuguese; `내일`, `다음 주 금요일` in Korean; `明天`, `下周五` / `下週五` in Chinese. Full-width digits and signs are fine. English words work in every language.
 
-- While typing, a line under the field shows the date Enter will use: *Press Enter for Fri, Dec 11*.
+- While typing, a tinted line under the field shows the date Enter will use: *Press Enter for Fri, Dec 11*. If the calendar is open, that day gets a dashed outline, and the calendar moves to its month.
 - The usual formats above are read first, so `2026-11-06` and `11/6` mean what they always did.
 - A day that can't be picked is refused with the usual message. Something that isn't a date also says *You can also type “tomorrow”, “next fri” or “+3d”.*
 - On `WarpDateTimePicker` the date is set and the time already chosen (or the usual default time) is kept.
