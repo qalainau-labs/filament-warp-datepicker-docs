@@ -1,0 +1,33 @@
+{
+    "version": "1.4.2",
+    "scope": "light",
+    "since": "v1.4.1（b2b8f012d）",
+    "browser": {
+        "scope": "changed",
+        "scripts": 10,
+        "total": 19,
+        "since": "1.4.1"
+    },
+    "tested_on": "2026-12-03",
+    "combinations": 2,
+    "passed": 2,
+    "tests": 519,
+    "php": [
+        "8.3",
+        "8.5"
+    ],
+    "laravel": [
+        "12",
+        "13"
+    ],
+    "databases": [
+        "SQLite 3.45.2",
+        "MySQL ",
+        "MySQL ",
+        "MariaDB ",
+        "MariaDB ",
+        "PostgreSQL ",
+        "PostgreSQL "
+    ],
+    "lowest": null
+}

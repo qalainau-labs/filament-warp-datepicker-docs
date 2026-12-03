@@ -2,6 +2,12 @@
 
 ## [Unreleased]
 
+## [1.4.2] - 2026-12-03
+
+### Fixed
+
+- Time pickers with business hours no longer break in Chinese (zh_CN, zh_TW) or Brazilian Portuguese (pt_BR) when the visitor's browser is in a different time zone from the field: the time list failed to draw with "Invalid language tag".
+
 ## [1.4.1] - 2026-12-03
 
 ### Changed
