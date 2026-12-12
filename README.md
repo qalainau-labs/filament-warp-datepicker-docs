@@ -226,7 +226,7 @@ A *day off* is a public holiday, a company day off or a weekday that is not a wo
 | `Allow` (default) | Colors and names only | Nothing | Saved |
 | `Warn` | Same | Under the field: *Fri, Dec 25 is Christmas, a public holiday.* | Saved |
 | `Suggest` | Same | The same text and a button: **Use Mon, Dec 28 instead** | Saved (the user decides) |
-| `Disallow` | Days off are crossed out | A typed day off is refused with a message | Refused by the `BusinessDay` rule |
+| `Disallow` | Days off are crossed out | A typed day off is refused with a message that names the next business day | Refused by the `BusinessDay` rule |
 
 The suggested day is the next business day, so it skips weekends, holidays and company days off together (with a year-end break from 28 to 31 December, Christmas becomes Monday 4 January: past the weekend, the break and New Year's Day).
 
@@ -255,6 +255,14 @@ WarpDatePicker::make('due_on')
 - `showBusinessDaysFromToday()`: under the field, *Today*, *4 business days from today* or *3 business days ago*. Today itself isn't counted; the chosen day is, if it is a business day.
 
 *Today* is today on the clock of the business hours — the `timezone()` of the plugin or of the place in `calendars()`, or the app's time zone without one — the same clock as `cutoff()`, so the first day you can pick and *N business days from today* always agree, even late at night. A field with its own `timezone()`, and the date and time pickers, use their own clock. Quick picks such as *Today* and *This month* and the *business days left* of `WarpDateColumn` / `WarpDateEntry` count from the same today.
+
+### Keeping a saved date
+
+Use `->validateOnlyWhenChanged()` to save an existing record with a past deadline or a date that now appears as booked. When the date matches the saved value, day-off, today-relative, other-field business-day, weekday and unavailable-date rules are skipped; required, date format and Filament's `minDate()`/`maxDate()` still apply. A date that was changed is checked as usual; only records saved through Eloquent are compared.
+
+```php
+WarpDatePicker::make('due_on')->minBusinessDaysFromToday(2)->validateOnlyWhenChanged();
+```
 
 ## Business hours
 
@@ -603,6 +611,7 @@ A badge next to the user menu says *Open · until 5:00 PM*, *Open · closes in 4
 ```php
 WarpDatePicker::make('planned_on')->months(3);            // three months side by side
 WarpDatePicker::make('holidays')->months(12)->inline();   // a whole year, January to December, always open
+WarpDatePicker::make('holidays')->months(12)->startsInJanuary(false)->inline(); // 12 months starting from the current month
 ```
 
 `months()` takes 1 to 12. `calendarOnly()` leaves out the text field and keeps just the open calendar, for a page that shows the year and reacts to a click (with `->live()->afterStateUpdated(...)`), like the company calendar page. The months wrap to fit the screen; on a phone they are stacked. With 12 months the calendar starts in January and the arrows move a month at a time. The month and year boxes at the top jump anywhere; holidays of any year are loaded when you get there.
@@ -730,6 +739,13 @@ WarpDatePicker::make('payment_due_on')
 - Terms that depend on another field — the supplier's or the customer's — can be a closure: `->fillFrom('purchased_on', fn (Get $get): ?PaymentTerms => Supplier::find($get('supplier_id'))?->paymentTerms())`. Give the field it reads `live()`. When the terms change, the field is filled again with the new terms; `null` terms fill nothing. A closure for the days of `minBusinessDaysAfter()` works the same way.
 - `fillFrom()` fills the field **in the browser**, while someone uses the form. Records made in code, imports and API calls get no date from it: work the date out with [`PaymentTerms`](#payment-terms) there (`PaymentTerms::net(30)->dueDate($order->ordered_on, WarpDate::calendar())`).
 
+A day off as the other date: by default it is day 0, so an order on Saturday + 2 is Tuesday. Use `countFromNextBusinessDay()` with `minBusinessDaysAfter()` or `fillFrom()` to start counting from the next business day, like an order taken after the cut-off (Saturday + 2 is Wednesday). For `fillFrom()`, this applies only to an integer number of business days; `PaymentTerms` and `TimeTerms` are unchanged.
+
+```php
+WarpDatePicker::make('ships_on')->minBusinessDaysAfter('ordered_on', 2)->countFromNextBusinessDay();
+WarpDatePicker::make('ships_on')->fillFrom('ordered_on', 2)->countFromNextBusinessDay();
+```
+
 ## Payment terms
 
 `PaymentTerms` works out a due date from an invoice or order date, and moves it when it falls on a day off:
@@ -790,6 +806,7 @@ WarpDatePicker::make('delivery_slot')
 - `dayLabels()`: a short text under each day (*2 left*, *15 orders*, *€120*). Keep it to a few characters; longer texts are cut with an ellipsis. Days with a label are a little taller.
 - `unavailableDates()`: days that can't be picked, with the reason shown when you hover them and in the error message on save (*Nov 12, 2026 can’t be chosen. Fully booked*). Give a list of dates, or dates with reasons.
 - Both take an array, or a closure called once per year shown, with the first and last day of that year. The closure can also take `$record` and `$get` like any Filament closure. Both work on ranges too (the labels show; an unavailable day can't be the first or last day).
+- Working out days from today inside the closure? Use `$component->getToday()` (the calendar's today, in the picker's time zone) rather than Laravel's `today()`, which is in the app's time zone and can be one day apart from the calendar around midnight.
 
 ## Month, week, quarter or year
 

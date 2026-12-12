@@ -2,6 +2,21 @@
 
 ## [Unreleased]
 
+## [1.7.0] - 2026-12-13
+
+### Added
+
+- `countFromNextBusinessDay()`: with `minBusinessDaysAfter()` and `fillFrom()` (a number of business days), a day-off date counts from the next business day, like an order taken after the cut-off.
+- `validateOnlyWhenChanged()` skips business-date rules when a field keeps its Eloquent record's saved date.
+- `startsInJanuary(false)`: with `months(12)`, the 12 months start at the current month instead of January.
+
+### Fixed
+
+- The day-off message of `onDayOff(DayOff::Disallow)` now names the next business day.
+- Saving a record whose date has not changed no longer has to fail on today-relative rules: `validateOnlyWhenChanged()`.
+- The Company calendar page starts at the current month, so a day off added in December is on the first screen.
+- Counting business days from a day-off date can now start from the next business day like an order after the cut-off: `countFromNextBusinessDay()`.
+
 ## [1.6.0] - 2026-12-07
 
 ### Added
