@@ -310,7 +310,7 @@ A place can have its own hours and clock in `calendars()`:
 
 Each place can set `timezone`, `businessHours`, `breaks`, `hoursBeforeHolidays`, `hoursOn`, `closedHours` and `cutoff`; what it leaves out is the panel's.
 
-**On the company calendar page** (`storesClosures()`), the office can paint the business hours on a week of 30-minute boxes — drag to paint, drag again to clear — for the whole company or one place. Painted hours replace `businessHours()`, `breaks()` and `workingDays()` from the code for that calendar (days with no hours are closed); *Go back to the hours set in the code* removes them. A day off can also be for part of the day: turn off *All day* and give the hours (*Stocktaking, 13:00–17:00*). A working day with hours is a Saturday you work only in the morning.
+**On the company calendar page** (`storesClosures()`), the office can paint the business hours on a week of 30-minute boxes — drag to paint, drag again to clear — for the whole company or one place. Painted hours replace `businessHours()`, `breaks()` and `workingDays()` from the code for that calendar (days with no hours are closed); *Go back to the hours set in the code* removes them. A day off can also be for part of the day: turn off *All day* and give the hours (*Stocktaking, 13:00–17:00*). A working day with hours is a Saturday you work only in the morning. Saving writes only the days you painted: if a colleague saved other days while your page was open, theirs stay; if they changed a day you painted, nothing is saved and you are asked to reload.
 
 ## The date and time picker
 

@@ -1,6 +1,10 @@
 # Changelog
 
-## [Unreleased]
+## [1.8.0] - 2026-12-25
+
+### Changed
+
+- Saving the business hours on the company calendar page writes only the days you painted after opening the page, so days a colleague saved in the meantime stay. If you both changed the same day, nothing is saved, a message says so and your painting stays on the page until you reload it.
 
 ## [1.7.0] - 2026-12-13
 
