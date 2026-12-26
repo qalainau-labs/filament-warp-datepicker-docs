@@ -1,5 +1,13 @@
 # Changelog
 
+## [Unreleased]
+
+## [1.8.1] - 2026-12-26
+
+### Security
+
+- Calendars read from a web address are now fetched uncompressed, and a compressed answer is refused, so the size limit holds.
+
 ## [1.8.0] - 2026-12-25
 
 ### Changed
