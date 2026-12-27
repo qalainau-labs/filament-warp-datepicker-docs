@@ -2,6 +2,14 @@
 
 ## [Unreleased]
 
+## [1.8.2] - 2026-12-27
+
+Run `php artisan filament:assets` after this update.
+
+### Fixed
+
+- On slower devices, the focus did not move into the list of months (and of weeks, quarters or years) when it opened. It now does.
+
 ## [1.8.1] - 2026-12-26
 
 ### Security
