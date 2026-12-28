@@ -2,6 +2,14 @@
 
 ## [Unreleased]
 
+## [1.8.3] - 2026-12-28
+
+### Fixed
+
+- A list with a date far in the future, such as 9999-12-31 for "no end date", could take very long or not open when it counts business days or business hours. It now opens normally, and the counts are the same as before.
+- With the Japanese holidays, a date thousands of years ahead ended in an error. Japanese holidays now have names up to the year 2150.
+- A closure or an imported calendar entry that runs for many years no longer slows down every page that reads the calendar.
+
 ## [1.8.2] - 2026-12-27
 
 Run `php artisan filament:assets` after this update.
