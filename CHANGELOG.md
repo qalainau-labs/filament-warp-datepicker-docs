@@ -2,6 +2,16 @@
 
 ## [Unreleased]
 
+## [1.8.4] - 2026-12-30
+
+Run `php artisan filament:assets` after this update.
+
+### Fixed
+
+- In a date and time field, choosing a time right after typing a date used today, or the date that was there before, instead of the typed one. The typed date is now kept with the chosen time. If the typed text is not a date or that day cannot be chosen, the error is shown and the value stays as it was.
+- A date typed into the field is now kept when you go on without pressing Enter: with Tab into the open calendar, with another month shown first, or with the save shortcut (Ctrl+S or ⌘S). Before, the form was saved with the date that was there before, and nothing told you. The same is true for a time field and the save shortcut.
+- Text typed into the field no longer comes back and replaces the value after *Clear*, *Now*, a suggestion or a day in the calendar was chosen.
+
 ## [1.8.3] - 2026-12-28
 
 ### Fixed
